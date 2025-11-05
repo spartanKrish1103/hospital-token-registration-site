@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin - Token List</title>
+</head>
+<body>
+<header style="text-align:center; margin-bottom:20px;">
+  <img src="hospital_logo.png" alt="Hospital Logo" style="height:80px;" />
+  <h1>the lifesaver hospital - Admin Dashboard</h1>
+</header>
+
+<h2>View Tokens by Date</h2>
+<input type="date" id="dateSelect" />
+<button onclick="loadTokens()">View Tokens</button>
+
+<table border="1" style="width:100%; margin-top:20px; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th>Token Number</th>
+      <th>Name</th>
+      <th>Age</th>
+      <th>Sex</th>
+      <th>Mobile</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody id="tokenTable"></tbody>
+</table>
+
+<script>
+async function loadTokens() {
+  const selectedDate = document.getElementById('dateSelect').value;
+  const tbody = document.getElementById('tokenTable');
+  tbody.innerHTML = '';
+
+  if (!selectedDate) {
+    alert('Please select a date');
+    return;
+  }
+
+  try {
+    const response = await fetch(`http://192.168.29.197:3000/tokens/${selectedDate}`);
+    const tokens = await response.json();
+
+    if (!response.ok) {
+      alert(tokens.message || 'Error fetching tokens');
+      return;
+    }
+
+    if (tokens.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6">No tokens for this date.</td></tr>';
+      return;
+    }
+    
+    tokens.forEach(record => {
+      const row = document.createElement('tr');
+      row.innerHTML =
+        `<td>${record.token}</td>
+         <td>${record.name}</td>
+         <td>${record.age}</td>
+         <td>${record.sex}</td>
+         <td>${record.mobile}</td>
+         <td>${record.date}</td>`;
+      tbody.appendChild(row);
+    });
+  } catch (error) {
+    alert('Could not connect to server.');
+  }
+}
+</script>
+</body>
+</html>

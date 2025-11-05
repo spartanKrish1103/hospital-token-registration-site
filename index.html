@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hospital Token Registration</title>
+</head>
+<body>
+<header style="text-align:center; margin-bottom:20px;">
+  <img src="hospital_logo.png" alt="Hospital Logo" style="height:80px;" />
+  <h1>the lifesaver Hospital</h1>
+</header>
+
+<h2>Patient Registration</h2>
+<form id="registrationForm">
+  Name: <input type="text" id="name" required /><br/><br/>
+  Age: <input type="number" id="age" required /><br/><br/>
+  Sex: 
+  <select id="sex" required>
+    <option value="" disabled selected>Select sex</option>
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+  </select><br/><br/>
+  Mobile: <input type="tel" id="mobile" required pattern="[0-9]{10}" title="Enter 10 digit mobile number"/><br/><br/>
+  <button type="submit">Register & Get Token</button>
+</form>
+
+<p id="result" style="color: green; font-weight: bold; margin-top:20px;"></p>
+
+<script>
+const form = document.getElementById('registrationForm');
+const result = document.getElementById('result');
+
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const age = document.getElementById('age').value.trim();
+  const sex = document.getElementById('sex').value;
+  const mobile = document.getElementById('mobile').value.trim();
+
+  if (!name || !age || !sex || !mobile) {
+    alert("Please fill all fields correctly.");
+    return;
+  }
+
+  try {
+    const response = await fetch('http://192.168.29.197:3000/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, age, sex, mobile })
+    });
+    const data = await response.json();
+
+    if (response.ok) {
+      result.style.color = 'green';
+      result.innerText = `Hello ${name}, your token number is ${data.token} for today.`;
+      form.reset();
+    } else {
+      result.style.color = 'red';
+      result.innerText = data.message || 'Error occurred during registration';
+    }
+  } catch (error) {
+    result.style.color = 'red';
+    result.innerText = 'Could not connect to server.';
+  }
+};
+</script>
+</body>
+</html>
